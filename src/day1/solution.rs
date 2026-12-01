@@ -23,7 +23,7 @@ impl day::Day for Day {
             }
         }
 
-        let result: i32 = most_frequent.into_iter().map(|(v, _f)| v).product();
+        let result: i32 = most_frequent.into_iter().map(|(v, _)| v).product();
         Ok(result.to_string())
     }
 
@@ -43,7 +43,7 @@ impl day::Day for Day {
             }
         });
 
-        let result: i32 = least_frequent.into_iter().map(|(v, _f)| v).product();
+        let result: i32 = least_frequent.into_iter().map(|(v, _)| v).product();
         Ok(result.to_string())
     }
 }
