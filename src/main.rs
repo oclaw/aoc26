@@ -9,25 +9,21 @@ fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
 
     match args.len() {
-        1 => match args[0].parse::<u32>() {
+        1..3 => match args[0].parse::<u32>() {
             Ok(day_num) if day_num > 0 && (day_num as usize) <= days.len() => {
                 let day = &days[(day_num - 1) as usize];
 
                 const EXAMPLE_TYPE: &str = "example";
                 const TASK_TYPE: &str = "task";
 
-                solve(
-                    day.as_ref(),
-                    format!("tasks/day{}", day_num).as_str(),
-                    EXAMPLE_TYPE,
-                )
-                .expect("failed to solve example");
-                solve(
-                    day.as_ref(),
-                    format!("tasks/day{}", day_num).as_str(),
-                    TASK_TYPE,
-                )
-                .expect("failed to solve task");
+                let mut types = vec![String::from(EXAMPLE_TYPE), String::from(TASK_TYPE)];
+                if args.len() == 2 {
+                    types = vec![args[1].clone()];
+                }
+                types.iter().for_each(|t| {
+                    solve(day.as_ref(), format!("tasks/day{}", day_num).as_str(), t)
+                        .expect("failed to solve task");
+                });
             }
             _ => {
                 println!("Invalid day number");
