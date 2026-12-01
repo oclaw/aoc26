@@ -31,15 +31,10 @@ impl day::Day for Day {
         let mut table: HashMap<i32, usize> = HashMap::new();
         let mut least_frequent: [FreqTableElem<i32>; 3] = [(0, 0x1FFFFFFF); 3];
 
-        input
-            .split("\n")
-            .filter(|line| !line.is_empty())
-            .for_each(|line| {
-                let entry = table
-                    .entry(line.parse().expect("failed to parse number"))
-                    .or_insert(0);
-                *entry += 1;
-            });
+        for line in input.lines().map(str::trim).filter(|line| !line.is_empty()) {
+            let entry = table.entry(line.parse()?).or_insert(0);
+            *entry += 1;
+        }
 
         table.iter().for_each(|entry| {
             let max_stored = least_frequent.iter_mut().max_by_key(|x| x.1).unwrap();

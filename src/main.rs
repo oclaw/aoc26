@@ -31,7 +31,7 @@ fn main() {
             }
         },
         _ => {
-            println!("Usage: {} <day>", args[0]);
+            println!("Usage: aoc26 <day> (example|task|<none>)");
             std::process::exit(1);
         }
     }
