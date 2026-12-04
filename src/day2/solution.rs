@@ -23,9 +23,10 @@ impl day::Day for Day {
     }
 
     fn part2(&self, input: &str) -> Result<String, Box<dyn std::error::Error>> {
-        let mut counts: Vec<usize> = vec![0; 256];
+        let mut counts: [usize; 256] = [0; 256]; // freq table
         input
             .chars()
+            .filter(|c| c.is_alphabetic())
             .map(|c| c as usize)
             .for_each(|c| counts[c] += 1);
 
