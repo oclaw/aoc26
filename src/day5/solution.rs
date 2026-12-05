@@ -1,5 +1,3 @@
-use std::error::Error;
-
 use crate::day;
 
 pub struct Day {}
@@ -21,12 +19,12 @@ impl std::fmt::Display for ApplyError {
 impl std::error::Error for ApplyError {}
 
 impl Operation<'_> {
-    fn new(s: &str, l: usize) -> Operation {
+    fn new(s: &str, l: usize) -> Operation<'_> {
         Operation { op: s, limit: l }
     }
 
     fn apply(&self, acc: i32) -> Result<i32, ApplyError> {
-        println!("apply [{}]: {}", self.op, acc);
+        // println!("apply [{}]: {}", self.op, acc);
         let first = self.op.chars().next().ok_or(ApplyError)?;
         let ret = match first {
             '0'..='9' => {
@@ -74,24 +72,16 @@ impl day::Day for Day {
             .split_whitespace()
             .for_each(|f| ops.push(Operation::new(&f[1..f.len() - 1], 0)));
 
-        // let mut starts: Vec<usize> = vec![];
-        // for i in 0..ops.len() {
-        //     let init = ops[i].apply(0)?;
-        //     if init != 0 {
-        //         starts.push(i);
-        //     }
-        // }
-        // println!("starts {:?}", starts);
-
         let mut set: std::collections::HashSet<i32> = std::collections::HashSet::new();
         set.insert(0);
         for max_depth in 1..=3 {
             for i in 0..ops.len() {
-                press(&mut set, &ops, i, 0, 0, max_depth);
+                let mut visited: std::collections::HashSet<i32> = std::collections::HashSet::new();
+                press(&mut set, &mut visited, &ops, i, 0, 0, max_depth)?;
             }
         }
 
-        println!("{:?}", set);
+        // println!("{:?}", set);
 
         let ret = set.iter().sum::<i32>();
 
@@ -99,25 +89,46 @@ impl day::Day for Day {
     }
 
     fn part2(&self, input: &str) -> Result<String, Box<dyn std::error::Error>> {
-        Ok(String::from("not implemented"))
+        let mut ops: Vec<Operation> = vec![];
+        input
+            .split_whitespace()
+            .for_each(|f| ops.push(Operation::new(&f[1..f.len() - 1], 4)));
+
+        let mut set: std::collections::HashSet<i32> = std::collections::HashSet::new();
+        set.insert(0);
+        for i in 0..ops.len() {
+            let mut visited: std::collections::HashSet<i32> = std::collections::HashSet::new();
+            press(&mut set, &mut visited, &ops, i, 0, 0, 0)?;
+        }
+
+        // println!("{:?}", set);
+
+        let ret = set.iter().sum::<i32>();
+
+        Ok(ret.to_string())
     }
 }
 
 fn press(
     state: &mut std::collections::HashSet<i32>,
+    visited: &mut std::collections::HashSet<i32>,
     ops: &Vec<Operation>,
     cur_op: usize,
     acc: i32,
     depth: usize,
     max_depth: usize,
-) {
-    if depth >= max_depth {
-        return;
+) -> Result<(), ApplyError> {
+    if max_depth > 0 && depth >= max_depth {
+        return Ok(());
     }
-    let applied = ops[cur_op].apply(acc).unwrap();
-    println!("{acc} => {applied}");
+
+    let applied = ops[cur_op].apply(acc)?;
     state.insert(applied);
-    for i in 0..ops.len() {
-        press(state, ops, i, applied, depth + 1, max_depth);
+    if !visited.insert(applied) {
+        return Ok(());
     }
+    for i in 0..ops.len() {
+        press(state, visited, ops, i, applied, depth + 1, max_depth)?;
+    }
+    Ok(())
 }
