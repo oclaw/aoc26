@@ -1,4 +1,5 @@
 use crate::day;
+use std::{collections::HashSet, ops::Deref};
 
 pub struct Day {}
 
@@ -72,12 +73,11 @@ impl day::Day for Day {
             .split_whitespace()
             .for_each(|f| ops.push(Operation::new(&f[1..f.len() - 1], 0)));
 
-        let mut set: std::collections::HashSet<i32> = std::collections::HashSet::new();
+        let mut set: HashSet<i32> = HashSet::new();
         set.insert(0);
         for max_depth in 1..=3 {
             for i in 0..ops.len() {
-                let mut visited: std::collections::HashSet<i32> = std::collections::HashSet::new();
-                press(&mut set, &mut visited, &ops, i, 0, 0, max_depth)?;
+                press(&mut set, None, &ops, i, 0, 0, max_depth)?;
             }
         }
 
@@ -94,11 +94,11 @@ impl day::Day for Day {
             .split_whitespace()
             .for_each(|f| ops.push(Operation::new(&f[1..f.len() - 1], 4)));
 
-        let mut set: std::collections::HashSet<i32> = std::collections::HashSet::new();
+        let mut set: HashSet<i32> = HashSet::new();
         set.insert(0);
         for i in 0..ops.len() {
-            let mut visited: std::collections::HashSet<i32> = std::collections::HashSet::new();
-            press(&mut set, &mut visited, &ops, i, 0, 0, 0)?;
+            let mut visited: HashSet<i32> = HashSet::new();
+            press(&mut set, Some(&mut visited), &ops, i, 0, 0, 0)?;
         }
 
         // println!("{:?}", set);
@@ -110,8 +110,8 @@ impl day::Day for Day {
 }
 
 fn press(
-    state: &mut std::collections::HashSet<i32>,
-    visited: &mut std::collections::HashSet<i32>,
+    state: &mut HashSet<i32>,
+    mut visited: Option<&mut HashSet<i32>>,
     ops: &Vec<Operation>,
     cur_op: usize,
     acc: i32,
@@ -124,11 +124,23 @@ fn press(
 
     let applied = ops[cur_op].apply(acc)?;
     state.insert(applied);
-    if !visited.insert(applied) {
+
+    if let Some(cycle_tracker) = visited.as_deref_mut()
+        && !cycle_tracker.insert(applied)
+    {
         return Ok(());
     }
+
     for i in 0..ops.len() {
-        press(state, visited, ops, i, applied, depth + 1, max_depth)?;
+        press(
+            state,
+            visited.as_deref_mut(),
+            ops,
+            i,
+            applied,
+            depth + 1,
+            max_depth,
+        )?;
     }
     Ok(())
 }
